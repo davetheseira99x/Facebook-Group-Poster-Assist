@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+  <style>
+  
+  /* Forces the Pending list items into a perfect, single horizontal line */
+.rescue-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Adds neat spacing between checkbox, badge, and link */
+  margin-bottom: 6px;
+}
+
+/* Prevents the group names from wrapping to a second line */
+.rescue-list li a {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Upgrades the table to handle Side Panel resizing */
+.table-responsive {
+  max-height: 250px; 
+  overflow-y: auto; 
+  overflow-x: auto; /* Adds a scrollbar if the panel gets too narrow */
+  border-bottom: 1px solid #ccc; 
+  margin-bottom: 20px;
+}
+
+table {
+  width: 100%;
+  min-width: 450px; /* Prevents the columns from squeezing to death */
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+    body { width: 450px; padding: 15px; font-family: sans-serif; }
+    h2, h3 { margin-top: 0; display: flex; justify-content: space-between; align-items: center; }
+    .btn-export { background: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .btn-export:hover { background: #0056b3; }
+    
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .stat-box { background: #f4f4f4; padding: 10px; border-radius: 6px; text-align: center; }
+    .stat-box span { display: block; font-size: 20px; font-weight: bold; color: #333; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+    th { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
+    td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+    
+    .rescue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .rescue-card { background: #fff; border: 1px solid #ddd; padding: 10px; border-radius: 6px; }
+.rescue-card h4 { 
+  margin: 0 0 10px 0; 
+  font-size: 14px; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+}
+    .rescue-list a { 
+      color: #007bff; 
+      text-decoration: none; 
+      white-space: nowrap; 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+      display: block;
+    }
+    .rescue-list a:hover { text-decoration: underline; }
+    .badge-pen { background: #fff3cd; color: #856404; padding: 2px 5px; border-radius: 3px; font-size: 10px;}
+    .badge-app { background: #d4edda; color: #155724; padding: 2px 5px; border-radius: 3px; font-size: 10px;}
+    
+    .tpl-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f4f4f4;
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .btn-delete {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-delete:hover { background: #c82333; }
+    
+  </style>
+</head>
+<body>
+  <h2>Dashboard <button id="btn-export" class="btn-export">📥 Export CSV</button></h2>
+  
+  <div class="stats-grid">
+    <div class="stat-box">Today<span id="stat-today">0</span></div>
+    <div class="stat-box">3 Days<span id="stat-3days">0</span></div>
+    <div class="stat-box">Week<span id="stat-week">0</span></div>
+    <div class="stat-box">All Time<span id="stat-all">0</span></div>
+  </div>
+
+  <h3>Group Breakdown</h3>
+ <div class="table-responsive">
+  <table style="margin-bottom: 0;"> 
+    <thead style="position: sticky; top: 0; background: white; z-index: 1;">
+      <tr>
+        <th>Group</th>
+        <th>Posts</th>
+        <th>Approve %</th>
+        <th>Enquiries</th>
+        <th>Quality</th>
+      </tr>
+    </thead>
+    <tbody id="group-list">
+    </tbody>
+  </table>
+</div>
+  
+  <div style="margin-top:20px; border-top:1px solid #ccc; padding-top:10px;">
+  <h5>Manage Templates</h5>
+  <input type="text" id="tpl-name" placeholder="Name (e.g. Hiring)" style="width:100%; margin-bottom:5px;">
+  <div id="tpl-body" contenteditable="true" style="border: 1px solid #ccc; min-height: 100px; padding: 5px;"></div>
+  <button id="btn-save-tpl" style="width:100%; margin-top:5px;">Save Template</button>
+  <ul id="tpl-list" style="list-style:none; padding:0; margin-top:10px;"></ul>
+</div>
+  
+  <h3>Rescue Links</h3>
+  <div class="rescue-grid">
+    <div class="rescue-card">
+      <h4>
+      <span>🟨 Pending Checks<span>
+      <div style="display: flex; gap: 5px; align-items: center;">
+      <select id="pending-date-select" style="font-size: 11px; padding: 3px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
+      <option value="all">All Dates</option>
+      </select>
+      <button id="btn-open-pending" style="font-size: 10px; padding: 3px 6px; cursor: pointer; background: #e2e3e5; border: 1px solid #ccc; border-radius: 4px;">Open Selected</button>
+      </div>
+      </h4>
+      <ul id="list-pending" class="rescue-list"></ul>
+    </div>
+    <div class="rescue-card">
+      <h4>🟩 High-Value Groups</h4>
+      <ul id="list-approved" class="rescue-list"></ul>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

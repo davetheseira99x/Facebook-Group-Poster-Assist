@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "FB Group Poster CRM",
+  "version": "1.6",
+  "description": "Manual tracker with 8-hour cooldown timers and unlimited storage.",
+  "permissions": [
+    "storage", 
+    "sidePanel",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "*://*.facebook.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "action": {
+    "default_title": "Click to open CRM Panel"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.facebook.com/*"
+      ], 
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ]
+    }
+  ]
+}
